@@ -559,9 +559,19 @@ class Carz_REST_API_Provider {
 			'location' => isset( $trx_options['location'] ) ? $trx_options['location'] : '',
 		);
 
-		// Características/Features
-		$features = isset( $trx_options['features'] ) ? $trx_options['features'] : array();
-		$data['features'] = ! empty( $features ) && is_array( $features ) ? $features : array();
+		// Características/Features - Buscar da taxonomia cpt_cars_features
+		$features_terms = wp_get_post_terms( $car->ID, 'cpt_cars_features' );
+		$data['features'] = array();
+		
+		if ( ! is_wp_error( $features_terms ) && ! empty( $features_terms ) ) {
+			foreach ( $features_terms as $feature ) {
+				$data['features'][] = array(
+					//'id'   => $feature->term_id,
+					'name' => $feature->name,
+					//'slug' => $feature->slug,
+				);
+			}
+		}
 
 		// Informações do agente/vendedor
 		$agent_type = isset( $trx_options['agent_type'] ) ? $trx_options['agent_type'] : 'agent';
